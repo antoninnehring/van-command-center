@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/* Deep navy, neon accents,deep navy, neon accents,
+   light big numbers, hairline separators, no boxes, no caps labels. */
+:root {
+  --ms-cell: #0d0a06;
+  --ms-bevel: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
+  --ms-bevel-key: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+  --background: #070402;
+  --foreground: #ffd18c;
+  --ms-line: #22170a;
+  --ms-dim: #9e6e33;
+  --ms-soft: #dc9e4d;
+  --ms-amber: #ffa31a;    /* actif / dedans: ambre */
+  --ms-inside: var(--ms-amber);
+  --ms-outside: #ffd18c;  /* dehors: blanc */
+  --ms-heat: #ff3b3b;     /* rouge: alerte, décharge, chaud */
+  --ms-sun: #ffd18c;      /* soleil: jaune */
+  --ms-battery: #ffd18c;  /* batterie: blanc lumineux (monochrome) */
+  --ms-ok: #ffa31a;       /* vert, rare: en ligne, en charge */
+  --ms-bad: #ff4d6d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-tech);
+  --font-mono: var(--font-tech);
+}
+
+body {
+  background: #000;
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-feature-settings: "tnum";
+}
+
+/* sections: no card, just a hairline on top */
+.ms-panel { padding: 16px; background: var(--ms-cell); clip-path: var(--ms-bevel); }
+.ms-label { color: var(--ms-soft); font-size: 1rem; }
+.ms-sub { color: var(--ms-dim); font-size: 0.95rem; }
+/* big readouts: terminal digits, a bit larger to make up for the font's small x-height */
+.ms-big { font-family: var(--font-tech), sans-serif; font-weight: 300; letter-spacing: 0; line-height: 0.95; }
+h1.ms-big { letter-spacing: 0.04em; }
+.ms-dot { display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 9999px; }
+.ms-glow-inside { color: var(--ms-amber); text-shadow: 0 0 18px rgb(255 163 26 / 0.45); }
+.ms-glow-amber { color: var(--ms-amber); text-shadow: 0 0 18px rgb(255 163 26 / 0.45); }
+.ms-glow-outside { color: var(--ms-outside); text-shadow: 0 0 14px rgb(223 230 255 / 0.3); }
+.ms-glow-sun { color: var(--ms-sun); text-shadow: 0 0 18px rgb(255 210 63 / 0.45); }
+.ms-glow-heat { color: var(--ms-heat); text-shadow: 0 0 18px rgb(255 59 59 / 0.5); }
+.ms-glow-battery { color: var(--ms-battery); text-shadow: 0 0 16px rgb(230 236 255 / 0.35); }
+.ms-glow-charge { color: var(--ms-ok); text-shadow: 0 0 18px rgb(61 255 138 / 0.4); }
+/* a whole row that is "live" (shore power, later the engine): icon, label, value and sub-line all green with glow */
+.ms-live, .ms-live .ms-label, .ms-live .ms-sub, .ms-live .ms-big { color: var(--ms-ok); text-shadow: 0 0 18px rgb(61 255 138 / 0.4); }
+.ms-live svg { filter: drop-shadow(0 0 5px rgb(61 255 138 / 0.6)); }
+/* rows like the morning report: label left, value right, a line under */
+.ms-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.ms-neon path.recharts-curve { filter: drop-shadow(0 0 3px currentColor); }
+
+/* CRT feel: faint scanlines and a vignette over everything, never blocking clicks */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  background:
+    repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 50% 40%, transparent 60%, rgb(0 0 0 / 0.55) 100%);
+  mix-blend-mode: screen;
+}
+.ms-label { font-family: var(--font-tech), sans-serif; letter-spacing: 0.02em; }
+.ms-sub { font-family: var(--font-tech), sans-serif; }
+
+/* busy toggle: its colour pulses instead of showing a spinner */
+@keyframes ms-pulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8) drop-shadow(0 0 10px var(--ms-amber)); } }
+.ms-pulse { animation: ms-pulse 0.9s ease-in-out infinite; }
+
+/* day/night time pickers: the whole field opens the picker, no clock glyph */
+.ms-time::-webkit-calendar-picker-indicator { display: none; }
+
+/* backlit cells on black, as on the Volvo Tundra dash: no lines between them, lightly cut corners (Battlestar Galactica) */
+.ms-cell { padding: 16px; background: var(--ms-cell); clip-path: var(--ms-bevel); }
+.ms-cell-alert { background: #210605; }
+.ms-cell-alert, .ms-cell-alert .ms-label, .ms-cell-alert .ms-big, .ms-cell-alert .ms-sub { color: var(--ms-heat); text-shadow: 0 0 12px rgb(255 59 59 / 0.55); }
+.ms-cell-alert .ms-big, .ms-cell-shore .ms-big { text-shadow: 0 0 22px currentColor; }
+.ms-cell-cold { background: #08122a; color: #73b8ff; }
+.ms-cell-cold .ms-big, .ms-cell-cold .ms-sub { color: #73b8ff; text-shadow: 0 0 12px rgb(115 184 255 / 0.4); }
+/* a key: a slightly lighter cell; lit = a warm wash with its legend bright */
+.ms-key { background: #201810; color: rgb(255 163 26 / 0.75); clip-path: var(--ms-bevel-key); cursor: pointer; }
+.ms-key:active { background: #181208; }
+.ms-key-lit { background: #6b420d; color: #ffd18c; }
+.ms-key-lit > * { text-shadow: 0 0 5px rgb(255 163 26 / 0.55); }
+.ms-cell-shore { background: #05200e; }
+.ms-cell-shore, .ms-cell-shore .ms-label, .ms-cell-shore .ms-big, .ms-cell-shore .ms-sub { color: #3dff8a; text-shadow: 0 0 12px rgb(61 255 138 / 0.55); }
+
+/* folder tabs : bevelled on top only, the open one lit and taller, the others pushed in */
+.ms-tabs { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; border-bottom: 2px solid #6b420d; }
+.ms-tab { position: relative; flex: none; height: 34px; padding: 0 22px; font-size: 0.875rem; letter-spacing: 0.2em; white-space: nowrap;
+  background: #17110a; color: rgb(255 163 26 / 0.75); cursor: pointer;
+  clip-path: polygon(0 100%, 0 8px, 8px 0, calc(100% - 8px) 0, 100% 8px, 100% 100%);
+  box-shadow: inset 0 1px 0 rgb(255 163 26 / 0.12); }
+.ms-tab-lit { height: 40px; background: #6b420d; color: #ffd18c; text-shadow: 0 0 5px rgb(255 163 26 / 0.55);
+  box-shadow: inset 0 1px 0 rgb(255 163 26 / 0.8), inset 0 8px 14px rgb(255 163 26 / 0.12); }
